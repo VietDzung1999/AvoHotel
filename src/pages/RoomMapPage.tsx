@@ -28,9 +28,10 @@ import { RoomMapCard } from '../components/roomMap/RoomMapCard';
 import { RoomSummaryRail, type RailGroup } from '../components/roomMap/RoomSummaryRail';
 import { SpecialServiceIcon } from '../components/roomMap/SpecialServiceIcon';
 import { useKeyboardShortcuts } from '../contexts/KeyboardShortcutsContext';
+import { NewReservationModal } from '../components/newReservation/NewReservationModal';
 
 type RoomMapPageProps = {
-  onNewReservation: () => void;
+  onNewReservation?: () => void;
 };
 
 type ViewMode = 'tile' | 'card';
@@ -67,18 +68,23 @@ export function RoomMapPage({ onNewReservation }: RoomMapPageProps) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [railExpanded, setRailExpanded] = useState(true);
   const [selected, setSelected] = useState<MapRoom | null>(null);
+  const [newReservationOpen, setNewReservationOpen] = useState(false);
+
+  const handleOpenNewReservation = () => {
+    setNewReservationOpen(true);
+  };
 
   const { registerPageShortcuts } = useKeyboardShortcuts();
 
   useEffect(() => {
     return registerPageShortcuts('room-map', {
-      onNewBooking: onNewReservation,
+      onNewBooking: handleOpenNewReservation,
       onToggleRoomStatusPanel: () => setRailExpanded((prev) => !prev),
       onOpenAdvancedFilter: () => {
         setSearchOpen((prev) => !prev);
       }
     });
-  }, [registerPageShortcuts, onNewReservation]);
+  }, [registerPageShortcuts]);
 
   const floorRooms = useMemo(
     () => floor === 'All' ? mapRooms : mapRooms.filter((room) => room.floor === floor),
@@ -215,7 +221,7 @@ export function RoomMapPage({ onNewReservation }: RoomMapPageProps) {
 
             <button
               type="button"
-              onClick={onNewReservation}
+              onClick={handleOpenNewReservation}
               aria-label="New reservation"
               className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-brand px-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-brand-600 sm:px-3.5">
               
@@ -338,6 +344,15 @@ export function RoomMapPage({ onNewReservation }: RoomMapPageProps) {
         expanded={railExpanded}
         onToggleExpanded={() => setRailExpanded((value) => !value)}
         onSelect={(key) => setFilter(filter === key ? 'all' : key)} />
+
+      <AnimatePresence>
+        {newReservationOpen && (
+          <NewReservationModal
+            isOpen={newReservationOpen}
+            onClose={() => setNewReservationOpen(false)}
+          />
+        )}
+      </AnimatePresence>
       
     </main>);
 

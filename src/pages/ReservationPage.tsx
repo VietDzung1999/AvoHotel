@@ -4,6 +4,7 @@ import { SearchIcon, CalendarDaysIcon, UserIcon, PlusIcon, TagIcon, XIcon } from
 import { ReservationSummary } from '../components/reservation/ReservationSummary';
 import { ReservationTable, type ReservationViewMode } from '../components/reservation/ReservationTable';
 import { BookingDetailPanel } from '../components/reservation/BookingDetailPanel';
+import { NewReservationModal } from '../components/newReservation/NewReservationModal';
 import { buildBookingDetail, reservationRows, reservationSummary, type ReservationRow } from '../data/reservations';
 
 export function ReservationPage() {
@@ -12,6 +13,7 @@ export function ReservationPage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [viewMode, setViewMode] = useState<ReservationViewMode>('reservation');
   const [selected, setSelected] = useState<ReservationRow | null>(null);
+  const [newReservationOpen, setNewReservationOpen] = useState(false);
   const searchInput = useRef<HTMLInputElement>(null);
 
   const activeLabel = reservationSummary.find((stat) => stat.key === activeCounter)?.label ?? 'Total Results';
@@ -132,6 +134,7 @@ export function ReservationPage() {
           <button
             type="button"
             aria-label="New reservation"
+            onClick={() => setNewReservationOpen(true)}
             className="flex h-9 items-center justify-center gap-1.5 rounded-xl bg-brand px-2.5 text-[13px] font-semibold text-white transition-colors duration-150 ease-out hover:bg-brand-600 sm:px-3.5">
             
             <PlusIcon className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
@@ -178,6 +181,15 @@ export function ReservationPage() {
           onClose={() => setSelected(null)} />
 
         }
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {newReservationOpen && (
+          <NewReservationModal
+            isOpen={newReservationOpen}
+            onClose={() => setNewReservationOpen(false)}
+          />
+        )}
       </AnimatePresence>
     </main>);
 
