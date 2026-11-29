@@ -1,0 +1,829 @@
+/* AVO Luxury Login Styles converted from PMS/wwwroot/css/login/login-page.css */
+
+.avo-login-shell {
+  --avo-bg-darkest: #070e17;
+  --avo-bg-dark: #0c141f;
+  --avo-bg-panel: #111a24;
+  --avo-bg-surface: #152230;
+  --avo-bg-surface-hover: #192837;
+  --avo-primary: #0284c7;
+  --avo-primary-hover: #0369a1;
+  --avo-cyan: #38bdf8;
+  --avo-cyan-light: #7dd3fc;
+  --avo-border: #1e293b;
+  --avo-border-input: #243447;
+  --avo-text-white: #ffffff;
+  --avo-text-on-surface: #f1f5f9;
+  --avo-text-muted: #94a3b8;
+  --avo-text-faint: #627d98;
+  --avo-text-label: #cbd5e1;
+  --avo-pillar-bg: rgba(21, 34, 48, 0.7);
+  --avo-pillar-border: #1e293b;
+  --avo-logo-halo-bg: #ffffff;
+  --avo-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+  --avo-btn-bg: linear-gradient(135deg, #0284c7 0%, #0099db 100%);
+  --avo-btn-text: #ffffff;
+
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  background-color: var(--avo-bg-darkest);
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  color: var(--avo-text-on-surface);
+  box-sizing: border-box;
+}
+
+.avo-login-container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--avo-bg-dark);
+  box-shadow: var(--avo-shadow);
+  border: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .avo-login-container {
+    flex-direction: row;
+  }
+}
+
+/* LEFT PANEL */
+.avo-left-panel {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px;
+  overflow: hidden;
+  min-height: 480px;
+  background-color: #0c141f;
+}
+
+@media (min-width: 1024px) {
+  .avo-left-panel {
+    width: 48%;
+    padding: 48px;
+    min-height: auto;
+  }
+}
+
+.avo-left-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDnhpN5osEfrK3cHpCsAbcp2zTE6F2o7O44IDTX5w42kWgUFqqw31KHmQQCpj3eHaKVao5SWo70o90WR1rRV0oFSsWibi-NfnifTAmOxSMvGrPQE29mHpt8HRd4BKwFa08X7yH9tZFa85r_tehGDiZukkyqmiNdlMwnLAz1E47Ki5Xhui1wBIHdP8sw8Df1Tnru73JG0TQVmZwLh5IWEDK-97SJ9zd3mdU-AlSsL9ZJlwU0Az4DIStWeVSS9zMXhCdAOQ');
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.05);
+}
+
+.avo-left-overlay-b {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(12, 20, 31, 0.92) 0%, rgba(12, 20, 31, 0.65) 50%, rgba(7, 14, 23, 0.96) 100%);
+}
+
+.avo-left-overlay-r {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(12, 20, 31, 0.85) 0%, transparent 50%, rgba(12, 20, 31, 0.95) 100%);
+}
+
+.avo-glow-spot {
+  position: absolute;
+  top: -96px;
+  left: -96px;
+  width: 384px;
+  height: 384px;
+  border-radius: 50%;
+  background-color: rgba(6, 182, 212, 0.15);
+  filter: blur(48px);
+  pointer-events: none;
+}
+
+.avo-brand-bar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.avo-logo-badge {
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  border-radius: 12px;
+  background-color: rgba(21, 34, 48, 0.9);
+  border: 1px solid #243447;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.avo-logo-badge img {
+  max-width: 100%;
+  max-height: 100%;
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.avo-brand-titles {
+  display: flex;
+  flex-direction: column;
+}
+
+.avo-brand-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.avo-brand-name-row .hotel-name {
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #ffffff;
+  margin: 0;
+}
+
+.avo-dot-glow {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #38bdf8;
+  box-shadow: 0 0 8px #38bdf8;
+  display: inline-block;
+}
+
+.avo-brand-sub {
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #38bdf8;
+  margin-top: 2px;
+}
+
+.avo-hero-block {
+  position: relative;
+  z-index: 10;
+  margin-top: auto;
+  margin-bottom: auto;
+  padding: 32px 0;
+  max-width: 480px;
+}
+
+.avo-hero-title {
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1.25;
+  color: #ffffff;
+  margin: 0;
+}
+
+@media (min-width: 1024px) {
+  .avo-hero-title {
+    font-size: 38px;
+  }
+}
+
+.avo-hero-title-highlight {
+  display: block;
+  color: #38bdf8;
+  margin-top: 4px;
+}
+
+.avo-hero-desc {
+  margin-top: 20px;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #94a3b8;
+}
+
+.avo-metrics-row {
+  margin-top: 32px;
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.avo-metric-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.avo-metric-val {
+  font-weight: 700;
+  font-size: 20px;
+  color: #38bdf8;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.avo-metric-val.white {
+  color: #ffffff;
+}
+
+.avo-metric-lbl {
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin-top: 4px;
+  letter-spacing: 0.08em;
+}
+
+.avo-metric-divider {
+  width: 1px;
+  height: 36px;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+/* RIGHT PANEL */
+.avo-right-panel {
+  position: relative;
+  width: 100%;
+  background-color: var(--avo-bg-panel);
+  border-top: 1px solid var(--avo-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+@media (min-width: 1024px) {
+  .avo-right-panel {
+    width: 52%;
+    border-top: none;
+    border-left: 1px solid var(--avo-border);
+    padding: 48px;
+  }
+}
+
+.avo-ambient-light {
+  position: absolute;
+  top: 25%;
+  right: 25%;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background-color: rgba(2, 132, 199, 0.08);
+  filter: blur(64px);
+  pointer-events: none;
+}
+
+.avo-top-bar {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  width: auto;
+}
+
+.avo-mobile-brand {
+  display: none;
+}
+
+.avo-login-suite {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.avo-welcome-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.avo-avatar-halo {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border-radius: 20px;
+  background-color: var(--avo-logo-halo-bg);
+  border: 1px solid var(--avo-border);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 0 20px rgba(56, 189, 248, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avo-halo-glow {
+  position: absolute;
+  inset: -6px;
+  background-color: rgba(2, 132, 199, 0.2);
+  border-radius: 24px;
+  filter: blur(12px);
+  z-index: 1;
+}
+
+.avo-welcome-logo {
+  position: relative;
+  z-index: 10;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.avo-welcome-title {
+  font-weight: 700;
+  font-size: 26px;
+  color: var(--avo-text-white);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.avo-welcome-sub {
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--avo-text-muted);
+  margin-top: 8px;
+  max-width: 340px;
+}
+
+/* Authentication Form */
+.avo-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+
+.avo-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.avo-label-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.avo-field-label {
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--avo-text-label);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.avo-field-label svg,
+.avo-label-icon {
+  color: var(--avo-cyan);
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.avo-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+}
+
+.avo-input-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--avo-text-faint);
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.avo-input {
+  width: 100%;
+  height: 46px;
+  padding: 12px 44px 12px 46px;
+  background-color: var(--avo-bg-surface);
+  border: 1px solid var(--avo-border-input);
+  border-radius: 8px;
+  color: var(--avo-text-white);
+  font-weight: 400;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.avo-input::placeholder {
+  color: var(--avo-text-faint);
+}
+
+.avo-input:focus {
+  border-color: var(--avo-cyan);
+  background-color: var(--avo-bg-surface-hover);
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.18);
+}
+
+.avo-check-icon {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--avo-cyan);
+  width: 16px;
+  height: 16px;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.avo-check-icon.active {
+  opacity: 1;
+}
+
+.avo-eye-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 4px;
+  background: transparent;
+  border: none;
+  color: var(--avo-text-faint);
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease;
+}
+
+.avo-eye-btn:hover {
+  color: var(--avo-text-white);
+}
+
+.avo-submit-wrap {
+  padding-top: 6px;
+}
+
+.avo-submit-btn {
+  width: 100%;
+  height: 48px;
+  padding: 12px 24px;
+  border-radius: 8px;
+  background: var(--avo-btn-bg);
+  color: var(--avo-btn-text);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 10px 20px -3px rgba(2, 132, 199, 0.35);
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.avo-submit-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 24px -3px rgba(2, 132, 199, 0.5);
+}
+
+.avo-submit-btn svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.avo-submit-btn:hover svg {
+  transform: translateX(4px);
+}
+
+.avo-submit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.avo-error-alert {
+  background-color: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #fca5a5;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* FOOTER & PILLARS */
+.avo-footer-ecosystem {
+  position: relative;
+  z-index: 10;
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid var(--avo-border);
+}
+
+.avo-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .avo-pillars-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.avo-pillar-card {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: var(--avo-pillar-bg);
+  border: 1px solid var(--avo-pillar-border);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.avo-pillar-card:hover {
+  background-color: var(--avo-bg-surface-hover);
+  transform: translateY(-2px);
+}
+
+.avo-pillar-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--avo-cyan);
+  font-weight: 600;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+
+.avo-pillar-header svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.avo-pillar-header span {
+  color: var(--avo-text-white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.avo-pillar-card p {
+  font-weight: 400;
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--avo-text-muted);
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.avo-footer-content {
+  padding-top: 16px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.avo-footer-content .desc {
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--avo-text-muted);
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.avo-footer-content .footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--avo-text-muted);
+}
+
+.avo-power-logo {
+  width: 20px;
+  height: 20px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.avo-power-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.avo-copyright {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--avo-text-faint);
+}
+
+/* MOBILE RESPONSIVE */
+@media (max-width: 768px) {
+  .avo-left-panel {
+    display: none;
+  }
+
+  .avo-mobile-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .avo-mobile-logo-badge {
+    width: 36px;
+    height: 36px;
+    padding: 5px;
+    border-radius: 10px;
+    background-color: var(--avo-logo-halo-bg);
+    border: 1px solid var(--avo-border);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .avo-mobile-logo {
+    max-width: 100%;
+    max-height: 100%;
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+
+  .avo-mobile-brand .hotel-name {
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--avo-text-white);
+    margin: 0;
+  }
+
+  .avo-login-shell {
+    min-height: 100vh;
+    height: auto;
+    align-items: stretch;
+  }
+
+  .avo-login-container {
+    min-height: 100vh;
+    height: auto;
+    border-radius: 0;
+    box-shadow: none;
+    background-color: var(--avo-bg-panel);
+  }
+
+  .avo-right-panel {
+    width: 100%;
+    min-height: 100vh;
+    padding: 20px 20px 24px;
+    border: none;
+    background: transparent;
+  }
+
+  .avo-ambient-light {
+    top: 5%;
+    right: 5%;
+    width: 280px;
+    height: 280px;
+    opacity: 0.5;
+  }
+
+  .avo-top-bar {
+    position: relative;
+    top: 0;
+    right: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .avo-login-suite {
+    max-width: 100%;
+    padding: 0;
+    margin: auto 0;
+  }
+
+  .avo-welcome-block {
+    margin-bottom: 24px;
+  }
+
+  .avo-avatar-halo {
+    width: 72px;
+    height: 72px;
+    padding: 10px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 35px -5px rgba(2, 132, 199, 0.35);
+  }
+
+  .avo-welcome-title {
+    font-weight: 700;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+  }
+
+  .avo-welcome-sub {
+    font-size: 13px;
+    margin-top: 6px;
+    max-width: 100%;
+  }
+
+  .avo-input-wrapper {
+    min-height: 50px;
+  }
+
+  .avo-input {
+    height: 50px;
+    border-radius: 12px;
+    font-size: 14px;
+    padding-left: 46px;
+  }
+
+  .avo-submit-btn {
+    height: 50px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    box-shadow: 0 10px 25px -3px rgba(2, 132, 199, 0.45);
+  }
+
+  .avo-pillars-grid {
+    display: none;
+  }
+
+  .avo-footer-content .desc {
+    display: none;
+  }
+
+  .avo-footer-ecosystem {
+    margin-top: 24px;
+    padding-top: 16px;
+  }
+}

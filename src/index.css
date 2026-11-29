@@ -1,13 +1,178 @@
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+/* @import url() FONT IMPORTS MUST ALWAYS BE AT THE VERY TOP OF THIS FILE, ABOVE THE TAILWIND IMPORTS — DO NOT DELETE THIS COMMENT */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
 
-code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+/* CRITICAL: THE FOLLOWING TAILWIND IMPORTS MUST NEVER BE DELETED OR REORDERED — DO NOT DELETE THIS COMMENT */
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+/* END TAILWIND IMPORTS — ALL OTHER CSS MUST GO BELOW THIS LINE */
+
+:root {
+  --brand: #1c7dad;
 }
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+  background-color: #f4f6f8;
+  color: #0f2b3a;
+}
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #dbe3e8 transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background-color: #dbe3e8;
+  border-radius: 999px;
+}
+.scroll-thin:hover::-webkit-scrollbar-thumb {
+  background-color: #c3cfd6;
+}
+.scroll-hairline {
+  scrollbar-width: thin;
+  scrollbar-color: #e6ecf0 transparent;
+}
+.scroll-hairline::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+.scroll-hairline::-webkit-scrollbar-thumb {
+  background-color: #e6ecf0;
+  border-radius: 999px;
+}
+.scroll-hairline::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background-color: transparent;
+}
+.scroll-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scroll-none::-webkit-scrollbar {
+  display: none;
+}
+/* ---------------------------------------------------------------
+   Dark mode — toggled from the Top Nav by adding .dark to <html>.
+   Remaps the shared surface, border and text tokens used app-wide.
+   --------------------------------------------------------------- */
+html.dark {
+  color-scheme: dark;
+}
+html.dark body {
+  background-color: #0b1620;
+  color: #e3ecf1;
+}
+.dark input,
+.dark select,
+.dark textarea {
+  background-color: #13212c;
+  color: #e3ecf1;
+}
+/* Surfaces */
+.dark .bg-white { background-color: #13212c; }
+.dark .bg-white\/95,
+.dark .bg-white\/90,
+.dark .bg-white\/80 { background-color: rgb(19 33 44 / 0.94); }
+.dark .bg-slate-50,
+.dark .bg-slate-50\/70,
+.dark .bg-slate-50\/60 { background-color: #172834; }
+.dark .bg-slate-100 { background-color: #1c2f3c; }
+.dark .bg-slate-200 { background-color: #25394a; }
+.dark .bg-slate-300 { background-color: #33495a; }
+.dark .bg-brand-50,
+.dark .bg-brand-50\/60,
+.dark .bg-brand-50\/50 { background-color: rgb(28 125 173 / 0.16); }
+.dark .bg-brand-100 { background-color: rgb(28 125 173 / 0.28); }
+.dark .bg-emerald-50 { background-color: rgb(16 185 129 / 0.12); }
+.dark .bg-emerald-100 { background-color: rgb(16 185 129 / 0.2); }
+.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.12); }
+.dark .bg-amber-100 { background-color: rgb(245 158 11 / 0.2); }
+.dark .bg-orange-50 { background-color: rgb(249 115 22 / 0.12); }
+.dark .bg-orange-100 { background-color: rgb(249 115 22 / 0.2); }
+.dark .bg-rose-50 { background-color: rgb(244 63 94 / 0.12); }
+.dark .bg-rose-100 { background-color: rgb(244 63 94 / 0.2); }
+.dark .bg-pink-50 { background-color: rgb(236 72 153 / 0.12); }
+.dark .bg-violet-50 { background-color: rgb(139 92 246 / 0.12); }
+.dark .bg-violet-100 { background-color: rgb(139 92 246 / 0.2); }
+.dark .bg-yellow-50 { background-color: rgb(234 179 8 / 0.12); }
+/* Hover surfaces */
+.dark .hover\:bg-white:hover { background-color: #1c2f3c; }
+.dark .hover\:bg-slate-50:hover { background-color: #1a2c39; }
+.dark .hover\:bg-slate-100:hover { background-color: #22374a; }
+.dark .hover\:bg-brand-50:hover,
+.dark .hover\:bg-brand-50\/60:hover,
+.dark .hover\:bg-brand-50\/50:hover { background-color: rgb(28 125 173 / 0.22); }
+.dark .hover\:bg-brand-100:hover { background-color: rgb(28 125 173 / 0.32); }
+.dark .hover\:bg-rose-50:hover { background-color: rgb(244 63 94 / 0.16); }
+/* Borders & dividers */
+.dark .border-slate-100,
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1f3444; }
+.dark .border-slate-200,
+.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color: #2a4152; }
+.dark .border-slate-300 { border-color: #36505f; }
+.dark .border-brand-100 { border-color: rgb(28 125 173 / 0.35); }
+.dark .border-brand-200 { border-color: rgb(28 125 173 / 0.5); }
+.dark .ring-slate-200 { --tw-ring-color: #2a4152; }
+.dark .ring-brand-100 { --tw-ring-color: rgb(28 125 173 / 0.35); }
+/* Text */
+.dark .text-ink { color: #e3ecf1; }
+.dark .text-ink-muted { color: #9ab0bd; }
+.dark .text-ink-faint { color: #6c8594; }
+.dark .text-brand { color: #4fb0de; }
+.dark .text-brand-700,
+.dark .text-brand-800,
+.dark .text-brand-900 { color: #82c3e1; }
+.dark .text-slate-500 { color: #8fa3b0; }
+.dark .text-slate-600,
+.dark .text-slate-700 { color: #c3d0d8; }
+.dark .text-emerald-700,
+.dark .text-emerald-800 { color: #6ee7b7; }
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900 { color: #fcd34d; }
+.dark .text-orange-700 { color: #fdba74; }
+.dark .text-rose-700,
+.dark .text-rose-800 { color: #fda4af; }
+.dark .text-violet-700,
+.dark .text-violet-800 { color: #c4b5fd; }
+.dark .text-pink-700 { color: #f9a8d4; }
+.dark .placeholder\:text-ink-faint::placeholder { color: #6c8594; }
+/* Guest Profile card header divider — faint grey in light mode; in dark mode it matches the
+   header's brand tint so only the change of fill separates header and body (no visible line). */
+.gp-card-head { border-bottom-color: rgb(226 232 240 / 0.7); }
+.dark .gp-card-head { border-bottom-color: rgb(28 125 173 / 0.16); }
+/* Guest Profile list — opaque sticky header so rows never show through while scrolling */
+.gp-head { background-color: #eaf4f9; }
+.dark .gp-head { background-color: #17303f; }
+/* Slim scrollbars for the Guest Profile list (both axes) */
+.gp-scroll { scrollbar-width: thin; scrollbar-color: #cdd8de transparent; }
+.gp-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+.gp-scroll::-webkit-scrollbar-thumb { background-color: #cdd8de; border-radius: 999px; }
+.gp-scroll:hover::-webkit-scrollbar-thumb { background-color: #aebdc6; }
+.gp-scroll::-webkit-scrollbar-track,
+.gp-scroll::-webkit-scrollbar-corner { background-color: transparent; }
+.dark .gp-scroll { scrollbar-color: #2f4859 transparent; }
+.dark .gp-scroll::-webkit-scrollbar-thumb { background-color: #2f4859; }
+/* Guest Profile list rows — opaque so the sticky Guest column never shows text beneath it */
+.gp-row { background-color: #ffffff; }
+.group:hover .gp-row { background-color: #f1f8fb; }
+.gp-row-active,
+.group:hover .gp-row-active { background-color: #e3f1f8; }
+.dark .gp-row { background-color: #13212c; }
+.dark .group:hover .gp-row { background-color: #183041; }
+.dark .gp-row-active,
+.dark .group:hover .gp-row-active { background-color: #1b3a4f; }
+/* Scrollbars */
+.dark .scroll-thin { scrollbar-color: #2a4152 transparent; }
+.dark .scroll-thin::-webkit-scrollbar-thumb,
+.dark .scroll-hairline::-webkit-scrollbar-thumb { background-color: #2a4152; }
