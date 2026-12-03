@@ -18,7 +18,8 @@ export type AppView =
 'worksheet-online' |
 'room-map' |
 'hotel-status' |
-'guest-profile';
+'guest-profile' |
+'night-audit';
 
 export const allModules: ModuleItem[] = moduleGroups.flatMap((group) => group.items);
 

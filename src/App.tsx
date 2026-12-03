@@ -17,6 +17,8 @@ import { WorksheetOnlinePage } from './pages/WorksheetOnlinePage';
 import { RoomMapPage } from './pages/RoomMapPage';
 import { HotelStatusPage } from './pages/HotelStatusPage';
 import { GuestProfilePage } from './pages/GuestProfilePage';
+import { NightAuditPage } from './pages/NightAuditPage';
+import { ConfirmProvider } from './components/ConfirmDialog';
 import { InspectionProvider } from './contexts/InspectionContext';
 
 function formatTime(date: Date) {
@@ -56,6 +58,7 @@ export function App() {
   }
 
   return (
+    <ConfirmProvider>
     <InspectionProvider>
       <KeyboardShortcutsProvider
         currentView={view}
@@ -76,7 +79,8 @@ export function App() {
             {view === 'worksheet-online' && <WorksheetOnlinePage />}
             {view === 'hotel-status' && <HotelStatusPage />}
             {view === 'guest-profile' && <GuestProfilePage onNewReservation={() => setView('reservation')} />}
-            {view === 'room-map' && <RoomMapPage onNewReservation={() => setView('reservation')} />}
+            {view === 'night-audit' && <NightAuditPage onFinish={() => setView('room-map')} />}
+          {view === 'room-map' && <RoomMapPage onNewReservation={() => setView('reservation')} />}
           </div>
           <StatusBar hotelDate="Mar 07, 2016" today="Jul 30, 2026" user={currentUser.toUpperCase()} />
           <KeyboardShortcutsModal />
@@ -84,5 +88,6 @@ export function App() {
         </div>
       </KeyboardShortcutsProvider>
     </InspectionProvider>
+    </ConfirmProvider>
   );
 }
