@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { TopNav, type AppView } from './components/TopNav';
 import { StatusBar } from './components/StatusBar';
@@ -80,7 +80,7 @@ export function App() {
             {view === 'hotel-status' && <HotelStatusPage />}
             {view === 'guest-profile' && <GuestProfilePage onNewReservation={() => setView('reservation')} />}
             {view === 'night-audit' && <NightAuditPage onFinish={() => setView('room-map')} />}
-          {view === 'room-map' && <RoomMapPage onNewReservation={() => setView('reservation')} />}
+          {view === 'room-map' && <RoomMapPage onNewReservation={() => setView('reservation')} onNavigate={setView} />}
           </div>
           <StatusBar hotelDate="Mar 07, 2016" today="Jul 30, 2026" user={currentUser.toUpperCase()} />
           <KeyboardShortcutsModal />

@@ -25,6 +25,7 @@ import {
 } from '../data/nightAudit';
 import { useConfirm } from '../components/ConfirmDialog';
 import { BookingDetailModal, type BookingAction } from '../components/nightAudit/BookingDetailModal';
+import { ChangeFolioModal, type ChangeFolioPayload } from '../components/nightAudit/ChangeFolioModal';
 
 const STEP_TITLES = ['Check Pending Check-Outs', 'Check Pending Check-Ins', 'Post Room Charge', 'Cut Off & Audit Summary'];
 
@@ -43,6 +44,7 @@ export function NightAuditPage({ onFinish }: { onFinish?: () => void }) {
   const [success, setSuccess] = useState(false);
   const confirm = useConfirm();
   const [detail, setDetail] = useState<{ ticket: FolioTicket; mode: 'checkout' | 'checkin' } | null>(null);
+  const [changeFolioTicket, setChangeFolioTicket] = useState<FolioTicket | null>(null);
 
   const removeFrom = (mode: 'checkout' | 'checkin', folio: string) =>
     (mode === 'checkout' ? setCheckOuts : setCheckIns)((prev) => prev.filter((x) => x.folioNum !== folio));
@@ -59,7 +61,7 @@ export function NightAuditPage({ onFinish }: { onFinish?: () => void }) {
         return;
       }
       case 'change-folio':
-        toast.info(`Open folio ${t.folioNum} for adjustment / transfer`);
+        setChangeFolioTicket(t);
         return;
       case 'checkout':
         if (!(await confirm({ title: 'Ready to check out?', description: `${room} - Balance: 0`, tone: 'question', confirmText: 'Check Out Now' }))) return;
@@ -96,6 +98,57 @@ export function NightAuditPage({ onFinish }: { onFinish?: () => void }) {
 
   const isUnlocked = (n: number) => n <= 2 || (n === 3 && step1Done && step2Done) || (n === 4 && step3Done && step1Done && step2Done);
   const progress = { 1: 0, 2: 37, 3: 62, 4: 100 }[step as 1 | 2 | 3 | 4];
+
+  const handleChangeFolioConfirm = (payload: ChangeFolioPayload) => {
+    if (!changeFolioTicket) return;
+    const source = changeFolioTicket;
+
+    if (payload.type === 'transfer') {
+      const updateList = (list: FolioTicket[]) =>
+        list.map((item) => {
+          if (item.folioNum === source.folioNum) {
+            return { ...item, folioBalance: item.folioBalance - payload.amount };
+          }
+          if (item.folioNum === payload.targetFolioNum) {
+            return { ...item, folioBalance: item.folioBalance + payload.amount };
+          }
+          return item;
+        });
+
+      setCheckOuts(updateList);
+      setCheckIns(updateList);
+      if (detail && detail.ticket.folioNum === source.folioNum) {
+        setDetail({
+          ...detail,
+          ticket: { ...detail.ticket, folioBalance: detail.ticket.folioBalance - payload.amount },
+        });
+      }
+      toast.success(
+        `Đã chuyển ${vnd(payload.amount)} từ ${source.folioNum} sang ${payload.targetFolioNum}`
+      );
+    } else {
+      const updatedTicket: FolioTicket = {
+        ...source,
+        folioNum: payload.newFolioNum,
+        folioBalance: source.folioBalance + payload.adjustmentAmount,
+      };
+      const updateList = (list: FolioTicket[]) =>
+        list.map((item) => (item.folioNum === source.folioNum ? updatedTicket : item));
+
+      setCheckOuts(updateList);
+      setCheckIns(updateList);
+      if (detail && detail.ticket.folioNum === source.folioNum) {
+        setDetail({ ...detail, ticket: updatedTicket });
+      }
+      toast.success(
+        `Đã cập nhật Folio ${updatedTicket.folioNum}${
+          payload.adjustmentAmount !== 0 ? ` (${vnd(payload.adjustmentAmount)})` : ''
+        }`
+      );
+    }
+
+    setChangeFolioTicket(null);
+  };
 
   if (success) return <SuccessScreen onBack={onFinish} />;
 
@@ -175,6 +228,14 @@ export function NightAuditPage({ onFinish }: { onFinish?: () => void }) {
       </div>
       {detail && (
         <BookingDetailModal ticket={detail.ticket} mode={detail.mode} onClose={() => setDetail(null)} onAction={handleAction} />
+      )}
+      {changeFolioTicket && (
+        <ChangeFolioModal
+          ticket={changeFolioTicket}
+          availableFolios={[...checkOuts, ...checkIns]}
+          onClose={() => setChangeFolioTicket(null)}
+          onConfirm={handleChangeFolioConfirm}
+        />
       )}
     </div>
   );

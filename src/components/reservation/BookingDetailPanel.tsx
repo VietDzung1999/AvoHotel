@@ -34,7 +34,7 @@ import {
 'lucide-react';
 import { formatVnd, type BookingDetail, type DetailGuest, type StayRoom } from '../../data/reservations';
 import type { GuestProfile } from '../../data/guests';
-import { BookingFooterActions } from './BookingFooterActions';
+import { BookingFooterActions, type BookingActionKey } from './BookingFooterActions';
 import { ConfidentialChip, ConfidentialNotice } from '../ConfidentialBadge';
 import { GuestInformationModal } from './GuestInformationModal';
 import { GuestProfileModal } from './GuestProfileModal';
@@ -44,6 +44,9 @@ import { RegistrationCardModal } from './RegistrationCardModal';
 type BookingDetailPanelProps = {
   detail: BookingDetail;
   onClose: () => void;
+  onAction?: (key: BookingActionKey, selectedRooms: StayRoom[]) => void;
+  onUpdateGuest?: (guest: GuestProfile) => void;
+  onSaveSignature?: (payload: { signatureUrl: string; signedBy: string; signedAt: string } | null) => void;
 };
 
 /** Titled card. The title sits in its own header band so it never collides with the content. */
@@ -321,7 +324,7 @@ function RoomCard({
 
 }
 
-export function BookingDetailPanel({ detail, onClose }: BookingDetailPanelProps) {
+export function BookingDetailPanel({ detail, onClose, onAction, onUpdateGuest, onSaveSignature }: BookingDetailPanelProps) {
   const [profileGuest, setProfileGuest] = useState<GuestProfile | null>(null);
   const [photoGuest, setPhotoGuest] = useState<{guest: DetailGuest;index: number;} | null>(null);
   const [registrationOpen, setRegistrationOpen] = useState(false);
@@ -670,6 +673,46 @@ export function BookingDetailPanel({ detail, onClose }: BookingDetailPanelProps)
 
           <div className={`gap-3 md:grid lg:grid-cols-2 ${mobileTab === 'info' ? 'grid' : 'hidden'}`}>
             <Panel title="Payment information">
+              {detail.paymentInfo && (
+                <div className="divide-y divide-slate-100 border-b border-slate-100 px-3 py-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="text-ink-muted">Payment method</span>
+                    <span className="font-medium text-ink">{detail.paymentInfo.method || '—'}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="text-ink-muted">Currency</span>
+                    <span className="font-medium tabular-nums text-ink">
+                      {detail.paymentInfo.currency}
+                      {detail.paymentInfo.currency !== 'VND' &&
+                        ` · 1 = ${Number(detail.paymentInfo.exchangeRate || 1).toLocaleString('en-US')} VND`}
+                    </span>
+                  </div>
+                  {detail.paymentInfo.externalId && (
+                    <div className="flex items-center justify-between gap-3 py-1.5">
+                      <span className="text-ink-muted">External ID</span>
+                      <span className="font-medium tabular-nums text-ink">{detail.paymentInfo.externalId}</span>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between gap-3 py-1.5">
+                    <span className="text-ink-muted">Discount</span>
+                    <span
+                      className={`font-medium tabular-nums ${
+                        Number(detail.paymentInfo.discount) > 0 ? 'text-emerald-700' : 'text-ink-faint'
+                      }`}
+                    >
+                      {Number(detail.paymentInfo.discount) > 0
+                        ? detail.paymentInfo.discountType === 'percent'
+                          ? `${detail.paymentInfo.discount}%${
+                              detail.paymentInfo.discountAmount
+                                ? ` (-${formatVnd(detail.paymentInfo.discountAmount)})`
+                                : ''
+                            }`
+                          : `-${formatVnd(Number(detail.paymentInfo.discount))}`
+                        : 'None'}
+                    </span>
+                  </div>
+                </div>
+              )}
               <div className="grid grid-cols-2 gap-x-4 gap-y-2 p-3">
                 {detail.payment.map((flag) =>
                 <Flag key={flag.label} label={flag.label} value={flag.value} />
@@ -726,12 +769,19 @@ export function BookingDetailPanel({ detail, onClose }: BookingDetailPanelProps)
           isGroup={detail.isGroup}
           groupCode={detail.groupCode}
           rooms={detail.rooms}
-          onClose={onClose} />
+          onClose={onClose}
+          onAction={onAction} />
         
       </motion.aside>
 
       <AnimatePresence>
-        {profileGuest && <GuestProfileModal guest={profileGuest} onClose={() => setProfileGuest(null)} />}
+        {profileGuest && (
+          <GuestProfileModal
+            guest={profileGuest}
+            onSave={onUpdateGuest}
+            onClose={() => setProfileGuest(null)}
+          />
+        )}
         {photoGuest &&
         <PhotoViewerModal
           guest={photoGuest.guest}
@@ -739,7 +789,13 @@ export function BookingDetailPanel({ detail, onClose }: BookingDetailPanelProps)
           onClose={() => setPhotoGuest(null)} />
 
         }
-        {registrationOpen && <RegistrationCardModal detail={detail} onClose={() => setRegistrationOpen(false)} />}
+        {registrationOpen && (
+          <RegistrationCardModal
+            detail={detail}
+            onSaveSignature={onSaveSignature}
+            onClose={() => setRegistrationOpen(false)}
+          />
+        )}
         {guestInfoOpen && <GuestInformationModal detail={detail} onClose={() => setGuestInfoOpen(false)} />}
       </AnimatePresence>
     </div>);

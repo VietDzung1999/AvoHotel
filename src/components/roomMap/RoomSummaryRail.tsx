@@ -15,14 +15,15 @@ export type RailGroup = {
 
 type RoomSummaryRailProps = {
   groups: RailGroup[];
-  active: string;
+  active?: string;
+  activeFilters?: string[];
   expanded: boolean;
   onToggleExpanded: () => void;
   onSelect: (key: string) => void;
 };
 
 /** "Status Overview" rail: grouped counts that double as filters. Collapses to icons + numbers. */
-export function RoomSummaryRail({ groups, active, expanded, onToggleExpanded, onSelect }: RoomSummaryRailProps) {
+export function RoomSummaryRail({ groups, active, activeFilters, expanded, onToggleExpanded, onSelect }: RoomSummaryRailProps) {
   return (
     <aside
       aria-label="Status overview"
@@ -57,7 +58,9 @@ export function RoomSummaryRail({ groups, active, expanded, onToggleExpanded, on
           }
             <ul className="space-y-0.5">
               {group.items.map((item) => {
-              const selected = active === item.key;
+              const selected = activeFilters
+                ? (item.key === 'all' ? activeFilters.length === 0 : activeFilters.includes(item.key))
+                : active === item.key;
               return (
                 <li key={item.key}>
                     <button

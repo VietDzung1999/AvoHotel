@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRightIcon, CalendarRangeIcon, InfoIcon } from 'lucide-react';
+import { ArrowRightIcon, CalendarRangeIcon, InfoIcon, LockIcon } from 'lucide-react';
 import { DatePicker } from '../DatePicker';
 import { Card, Field, PillToggle, Stepper } from './formPrimitives';
 import { stayFlagOptions } from '../../data/newReservation';
@@ -11,6 +11,7 @@ type StayCardProps = {
   nights: number;
   departure: string;
   flags: StayFlags;
+  lockArrival?: boolean;
   onArrival: (value: string) => void;
   onNights: (value: number) => void;
   onDeparture: (value: string) => void;
@@ -22,6 +23,7 @@ export function StayCard({
   nights,
   departure,
   flags,
+  lockArrival = false,
   onArrival,
   onNights,
   onDeparture,
@@ -33,7 +35,17 @@ export function StayCard({
     <Card title="Stay dates" icon={CalendarRangeIcon}>
       <div className="grid grid-cols-2 items-end gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <Field label="Arrival" required>
-          <DatePicker dense value={arrival} onChange={onArrival} ariaLabel="Arrival date" />
+          {lockArrival ? (
+            <div className="flex h-9 items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-[12.5px] font-medium text-ink-muted">
+              <span>{formatStayDate(arrival, 'dd/MM/yyyy')}</span>
+              <span className="inline-flex items-center gap-1 rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-semibold text-ink-muted">
+                <LockIcon className="h-2.5 w-2.5" aria-hidden="true" />
+                Locked
+              </span>
+            </div>
+          ) : (
+            <DatePicker dense value={arrival} onChange={onArrival} ariaLabel="Arrival date" />
+          )}
         </Field>
         <Field
           label="Nights"

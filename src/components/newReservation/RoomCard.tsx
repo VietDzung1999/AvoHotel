@@ -43,11 +43,14 @@ export function RoomCard({ room, index, nights, takenNumbers, actions }: RoomCar
             onChange={(event) => actions.setRoomNumber(room.id, event.target.value)}>
             
             <option value="">Unassigned</option>
-            {type?.roomNumbers.map((number) =>
-            <option key={number} value={number} disabled={takenNumbers.includes(number)}>
-                {number}
-              </option>
-            )}
+            {type?.roomNumbers.map((number) => {
+              const isTaken = takenNumbers.includes(number);
+              return (
+                <option key={number} value={number} disabled={isTaken}>
+                  {number}{isTaken ? ' (Occupied)' : ''}
+                </option>
+              );
+            })}
           </SelectInput>
         </Field>
         <Field label="Adults">

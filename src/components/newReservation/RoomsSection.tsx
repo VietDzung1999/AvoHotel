@@ -10,11 +10,20 @@ type RoomsSectionProps = {
   nights: number;
   actions: RoomActions;
   error?: string;
+  unavailableNumbers?: string[];
   onOpenPicker: () => void;
   onAddAnother: () => void;
 };
 
-export function RoomsSection({ rooms, nights, actions, error, onOpenPicker, onAddAnother }: RoomsSectionProps) {
+export function RoomsSection({
+  rooms,
+  nights,
+  actions,
+  error,
+  unavailableNumbers = [],
+  onOpenPicker,
+  onAddAnother
+}: RoomsSectionProps) {
   return (
     <Card
       title="Rooms"
@@ -65,7 +74,10 @@ export function RoomsSection({ rooms, nights, actions, error, onOpenPicker, onAd
               index={index}
               nights={nights}
               actions={actions}
-              takenNumbers={rooms.filter((other) => other.id !== room.id).map((other) => other.roomNumber)} />
+              takenNumbers={[
+                ...rooms.filter((other) => other.id !== room.id).map((other) => other.roomNumber),
+                ...unavailableNumbers.filter((num) => num !== room.roomNumber)
+              ]} />
             
               </motion.li>
           )}
