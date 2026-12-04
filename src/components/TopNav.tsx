@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { SearchIcon, BellIcon, PowerIcon, LayoutGridIcon, ChevronDownIcon, MoonIcon, SunIcon } from 'lucide-react';
 import { ModulesMenu } from './ModulesMenu';
 import { NotificationsMenu } from './NotificationsMenu';
@@ -18,12 +18,13 @@ export type AppView =
 'worksheet-online' |
 'room-map' |
 'hotel-status' |
-'guest-profile';
+'guest-profile' |
+'night-audit';
 
 export const allModules: ModuleItem[] = moduleGroups.flatMap((group) => group.items);
 
-/** Keep the pinned set small so the labels stay legible on a laptop. */
-const defaultPinned = ['Guest Profile', 'WorkSheet Online', 'Reservation', 'Room Map', 'Hotel Status'];
+const PINNED_STORAGE_KEY = 'avo-pinned-tabs';
+const DEFAULT_PINNED = ['Room Map', 'Hotel Status', 'Reservation'];
 
 type TopNavProps = {
   time: string;
@@ -35,7 +36,19 @@ type TopNavProps = {
 export function TopNav({ time, view, onNavigate, onLogout }: TopNavProps) {
   const [modulesOpen, setModulesOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [pinned, setPinned] = useState<string[]>(defaultPinned);
+  const [pinned, setPinned] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return DEFAULT_PINNED;
+    try {
+      const saved = window.localStorage.getItem(PINNED_STORAGE_KEY);
+      return saved ? JSON.parse(saved) : DEFAULT_PINNED;
+    } catch {
+      return DEFAULT_PINNED;
+    }
+  });
+
+  useEffect(() => {
+    window.localStorage.setItem(PINNED_STORAGE_KEY, JSON.stringify(pinned));
+  }, [pinned]);
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
   typeof window !== 'undefined' && window.localStorage.getItem('avo-theme') === 'dark' ? 'dark' : 'light'
   );
@@ -178,12 +191,13 @@ export function TopNav({ time, view, onNavigate, onLogout }: TopNavProps) {
         </div>
       </div>
 
-      <nav
-        aria-label="Sections"
-        className="scroll-hairline flex gap-1 overflow-x-auto border-t border-slate-100 px-3 py-1.5 xl:hidden">
-        
-        {pinnedModules.map((item) => renderNavButton(item, true))}
-      </nav>
+      {pinnedModules.length > 0 && (
+        <nav
+          aria-label="Sections"
+          className="scroll-hairline flex gap-1 overflow-x-auto border-t border-slate-100 px-3 py-1.5 xl:hidden">
+          {pinnedModules.map((item) => renderNavButton(item, true))}
+        </nav>
+      )}
 
       <NotificationsMenu
         open={notificationsOpen}

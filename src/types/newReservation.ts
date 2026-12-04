@@ -1,4 +1,4 @@
-export type ReservationStatus = 'Definite' | 'Tentative' | 'Waitlist' | 'Option'
+export type ReservationStatus = 'Definite' | 'Tentative' | 'Seri Booking' | 'Waiting' | 'Waitlist' | 'Option'
 
 export type RoomType = {
   code: string

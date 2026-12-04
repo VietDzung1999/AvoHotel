@@ -1,20 +1,20 @@
-import React from 'react';
 import { hkStateStyles } from '../../data/worksheet';
-import { hasBooking, isBlocked, statusStyles, type MapRoom } from '../../data/roomMap';
+import { isBlocked, statusStyles, type MapRoom } from '../../data/roomMap';
 import { BlockedOverlay, GuestLine, ServiceMarkers, StatusLabel } from './RoomMapTile';
+import { RoomCardMenu, type RoomMenuAction } from './RoomCardMenu';
 import { ConfidentialSeal } from '../ConfidentialBadge';
 
 type RoomMapCardProps = {
   room: MapRoom;
   selected: boolean;
   onSelect: (room: MapRoom) => void;
+  onMenuAction?: (action: RoomMenuAction, room: MapRoom) => void;
 };
 
 /** Split card: a tinted room block on the left, guest and stay dates on the right. */
-export function RoomMapCard({ room, selected, onSelect }: RoomMapCardProps) {
+export function RoomMapCard({ room, selected, onSelect, onMenuAction }: RoomMapCardProps) {
   const tone = statusStyles[room.status];
   const blocked = isBlocked(room);
-  const clickable = hasBooking(room);
 
   const body =
   <>
@@ -38,8 +38,9 @@ export function RoomMapCard({ room, selected, onSelect }: RoomMapCardProps) {
       <span className="flex min-w-0 flex-1 flex-col gap-1 px-2.5 py-2">
         <span className="flex min-h-[1.25rem] items-center gap-2">
           {!blocked && <StatusLabel status={room.status} />}
-          <span className={`ml-auto ${room.confidential && !blocked ? 'mr-5' : ''}`}>
+          <span className={`ml-auto flex items-center gap-1 ${room.confidential && !blocked ? 'mr-5' : ''}`}>
             <ServiceMarkers room={room} />
+            {onMenuAction && <RoomCardMenu room={room} onAction={onMenuAction} />}
           </span>
         </span>
         {blocked ?
@@ -64,21 +65,24 @@ export function RoomMapCard({ room, selected, onSelect }: RoomMapCardProps) {
 
   return (
     <li>
-      {clickable ?
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         onClick={() => onSelect(room)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(room);
+          }
+        }}
         aria-pressed={selected}
-        aria-label={`Open booking detail for room ${room.number}`}
-        className={`${base} transition-colors ${
-        selected ? 'border-brand bg-white ring-2 ring-brand-200' : `${frame} hover:border-brand-300`}`
-        }>
-        
-          {body}
-        </button> :
-
-      <div className={`${base} border-slate-200 bg-white`}>{body}</div>
-      }
+        aria-label={`Open room ${room.number}`}
+        className={`${base} cursor-pointer transition-colors ${
+          selected ? 'border-brand bg-white ring-2 ring-brand-200' : `${frame} hover:border-brand-300`
+        }`}
+      >
+        {body}
+      </div>
     </li>);
 
 }

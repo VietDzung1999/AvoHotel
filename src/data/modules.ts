@@ -37,7 +37,7 @@ export const moduleGroups: ModuleGroup[] = [
     view: 'reservation'
   },
   { label: 'Room Plan', description: 'View and manage planned room assignments.', icon: 'roomPlan' },
-  { label: 'Night Audit', description: 'Perform daily end-of-day operations and audits.', icon: 'nightAudit' },
+  { label: 'Night Audit', description: 'Perform daily end-of-day operations and audits.', icon: 'nightAudit', view: 'night-audit' },
   {
     label: 'Guest Profile',
     description: 'Access and manage detailed guest information.',

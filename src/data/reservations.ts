@@ -1124,6 +1124,15 @@ export type BookingDetail = {
     consumedServices: number;
   };
   payment: {label: string;value: boolean;}[];
+  paymentInfo?: {
+    method: string;
+    externalId?: string;
+    currency: string;
+    exchangeRate: string;
+    discountType: 'percent' | 'amount';
+    discount: string;
+    discountAmount?: number;
+  };
   seller: {marketBusiness: string;marketChannel: string;subSegment: string;};
   footerState: FooterState;
   /** Guest asked for their stay to be kept confidential. */
@@ -1268,6 +1277,14 @@ export function buildBookingDetail(row: ReservationRow): BookingDetail {
     { label: "Don't Print Rate", value: false },
     { label: 'Rate Override', value: false },
     { label: 'Update ExRate at C/I', value: true }],
+    paymentInfo: {
+      method: 'Credit Card',
+      currency: 'VND',
+      exchangeRate: '1',
+      discountType: 'percent',
+      discount: '0',
+      discountAmount: 0
+    },
 
     footerState: footerStateOf(row),
     seller: {

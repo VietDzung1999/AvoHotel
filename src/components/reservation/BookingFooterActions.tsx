@@ -15,7 +15,7 @@ import {
 import { RoomSelectionModal, type ModalTone } from './RoomSelectionModal';
 import type { FooterState, StayRoom } from '../../data/reservations';
 
-type ActionKey =
+export type BookingActionKey =
 'check-in' |
 'check-out' |
 'hk-post' |
@@ -25,6 +25,8 @@ type ActionKey =
 'copy' |
 'cancel' |
 'edit';
+
+type ActionKey = BookingActionKey;
 
 type ActionSpec = {
   label: string;
@@ -129,9 +131,10 @@ type BookingFooterActionsProps = {
   groupCode: string;
   rooms: StayRoom[];
   onClose: () => void;
+  onAction?: (key: BookingActionKey, selectedRooms: StayRoom[]) => void;
 };
 
-export function BookingFooterActions({ state, isGroup, groupCode, rooms, onClose }: BookingFooterActionsProps) {
+export function BookingFooterActions({ state, isGroup, groupCode, rooms, onClose, onAction }: BookingFooterActionsProps) {
   const [pending, setPending] = useState<ActionKey | null>(null);
   const keys = actionsByState[state];
   const primary = keys.filter((key) => actions[key].tone === 'primary');
@@ -142,6 +145,10 @@ export function BookingFooterActions({ state, isGroup, groupCode, rooms, onClose
     const action = actions[key];
     if (isGroup && action.perRoom && rooms.length > 1) {
       setPending(key);
+      return;
+    }
+    if (onAction) {
+      onAction(key, rooms);
       return;
     }
     toast.success(action.message);
@@ -221,6 +228,11 @@ export function BookingFooterActions({ state, isGroup, groupCode, rooms, onClose
           rooms={rooms}
           onClose={() => setPending(null)}
           onConfirm={(selected) => {
+            if (onAction && pending) {
+              onAction(pending, selected);
+              setPending(null);
+              return;
+            }
             toast.success(
               `${pendingAction.message} · ${selected.length} room${selected.length === 1 ? '' : 's'} (${selected.
               map((room) => room.roomNo).

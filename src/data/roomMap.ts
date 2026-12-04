@@ -48,7 +48,18 @@ export type MapRoom = {
   messages: number;
   /** Reason shown on out-of-order / out-of-inventory rooms. */
   blockReason?: string;
+  folio?: string;
+  company?: string;
+  adults?: number;
+  children?: number;
+  nights?: number;
+  blockFrom?: string;
+  blockTo?: string;
+  foNote?: string;
 };
+
+export const ROOM_MAP_HOTEL_DATE_ISO = '2026-03-07';
+export const ROOM_MAP_HOTEL_DATE_DISPLAY = '07/03/2026';
 
 export const roomMapFloors = ['Floor 3', 'Floor 5', 'Floor 6', 'Floor 7', 'Floor 8', 'Floor 9', 'Floor 10', 'Floor 11', 'Floor 12'];
 
@@ -205,10 +216,14 @@ export function isBlocked(room: MapRoom) {
 }
 
 export function hasBooking(room: MapRoom) {
-  return Boolean(room.confirmNo && room.guestName);
+  return Boolean(room.confirmNo && (room.guestName || room.guest));
 }
 
-const toShortDate = (value: string) => value.slice(0, 6) + value.slice(8);
+const toShortDate = (value: string) => {
+  if (!value) return '';
+  if (value.length === 8 && value[2] === '/' && value[5] === '/') return value;
+  return value.slice(0, 6) + value.slice(8);
+};
 
 const rowStatus: Partial<Record<RoomMapStatus, {sts: ReservationRow['sts'];counter: string;}>> = {
   Reservation: { sts: 'ARR', counter: 'arriving-today' },
@@ -218,30 +233,33 @@ const rowStatus: Partial<Record<RoomMapStatus, {sts: ReservationRow['sts'];count
 };
 
 /** Booking detail for a Room Map card — reuses the Reservation detail builder so the panel is identical. */
-export function buildRoomMapDetail(room: MapRoom): BookingDetail {
+export function buildRoomMapDetail(room: MapRoom, allRooms: MapRoom[] = mapRooms): BookingDetail {
   const base = reservationRows[Number(room.number) % reservationRows.length];
   const status = rowStatus[room.status] ?? { sts: 'ARR' as const, counter: 'arriving-today' };
   const arrival = toShortDate(room.arrival ?? formatMapDate(0));
   const departure = toShortDate(room.departure ?? formatMapDate(1));
+  const mates = groupMates(room, allRooms);
   const row: ReservationRow = {
     ...base,
     sts: status.sts,
     conf: room.confirmNo ?? base.conf,
-    name: room.guestName ?? base.name,
+    folio: room.folio ?? base.folio,
+    name: room.guestName ?? room.guest ?? base.name,
     room: room.number,
     type: room.roomType.code,
     typeName: room.roomType.name,
     arrival,
     departure,
+    company: room.company ?? base.company,
     group: room.groupCode ?? '-',
-    groupRooms: groupMates(room).map(toStayRoom),
+    groupRooms: mates.map(toStayRoom),
     counters: [status.counter],
     guests: [
     {
-      name: room.guestName ?? base.name,
+      name: room.guestName ?? room.guest ?? base.name,
       arrival,
       departure,
-      company: base.company,
+      company: room.company ?? base.company,
       bkSts: base.bkSts,
       bookTime: base.bookTime
     }]
@@ -249,24 +267,42 @@ export function buildRoomMapDetail(room: MapRoom): BookingDetail {
   };
   const detail = buildBookingDetail(row);
   const leadGuestId = detail.rooms[0]?.guests[0]?.id;
-  const tagsByRoom = new Map([room, ...groupMates(room)].map((entry) => [entry.number, entry.tags]));
+  const tagsByRoom = new Map([room, ...mates].map((entry) => [entry.number, entry.tags]));
   return {
     ...detail,
     // Tags live on each room card, so a group shows the right tags per room.
     rooms: detail.rooms.map((stayRoom) => ({ ...stayRoom, tags: tagsByRoom.get(stayRoom.roomNo) ?? [] })),
+    payment: [
+      { label: 'No Post', value: false },
+      { label: 'NETT Rate', value: false },
+      { label: "Don't Print Rate", value: false },
+      { label: 'Rate Override', value: false },
+      { label: 'Update ExRate at C/I', value: false },
+      { label: 'Meal/Code/#A/C', value: false }
+    ],
+    paymentInfo: {
+      method: 'Credit Card',
+      currency: 'VND',
+      exchangeRate: '1',
+      discountType: 'percent',
+      discount: '0',
+      discountAmount: 0
+    },
     confidential: room.confidential,
     birthdayGuestIds: room.birthday && leadGuestId ? [leadGuestId] : []
   };
 }
 
 /** Other rooms of the same group booking, in room-number order. */
-export function groupMates(room: MapRoom): MapRoom[] {
+export function groupMates(room: MapRoom, allRooms: MapRoom[] = mapRooms): MapRoom[] {
   if (!room.groupCode) return [];
-  return mapRooms.filter((entry) => entry.groupCode === room.groupCode && entry.number !== room.number);
+  return allRooms.filter((entry) => entry.groupCode === room.groupCode && entry.number !== room.number);
 }
 
 const parseMapDate = (value: string) => {
-  const [day, month, year] = value.split('/').map(Number);
+  const parts = value.split('/').map(Number);
+  const [day, month, rawYear] = parts;
+  const year = rawYear < 100 ? 2000 + rawYear : rawYear;
   return new Date(year, month - 1, day);
 };
 

@@ -24,13 +24,21 @@ type RateMode = 'code' | 'manual';
 type SelectRoomTypesModalProps = {
   arrival: string;
   nights: number;
+  availableTypes?: RoomType[];
   onClose: () => void;
   onAdd: (drafts: RoomDraft[], arrival: string, nights: number) => void;
 };
 
 const columns = 'sm:grid-cols-[64px_minmax(0,1fr)_128px_128px_112px]';
 
-export function SelectRoomTypesModal({ arrival: initialArrival, nights: initialNights, onClose, onAdd }: SelectRoomTypesModalProps) {
+export function SelectRoomTypesModal({
+  arrival: initialArrival,
+  nights: initialNights,
+  availableTypes,
+  onClose,
+  onAdd
+}: SelectRoomTypesModalProps) {
+  const catalogTypes = availableTypes ?? roomTypes;
   const [arrival, setArrival] = useState(initialArrival);
   const [nights, setNights] = useState(initialNights);
   const [rateMode, setRateMode] = useState<RateMode>('code');
@@ -42,15 +50,15 @@ export function SelectRoomTypesModal({ arrival: initialArrival, nights: initialN
   const departure = addNights(arrival, nights);
 
   const counts: Record<Tab, number> = {
-    all: roomTypes.length,
-    available: roomTypes.filter((type) => type.available > 0).length,
-    overbooked: roomTypes.filter((type) => type.available < 0).length,
+    all: catalogTypes.length,
+    available: catalogTypes.filter((type) => type.available > 0).length,
+    overbooked: catalogTypes.filter((type) => type.available < 0).length,
     selected: Object.keys(picks).length
   };
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return roomTypes.filter((type) => {
+    return catalogTypes.filter((type) => {
       const matchesTab =
       tab === 'all' ||
       tab === 'available' && type.available > 0 ||
@@ -59,7 +67,7 @@ export function SelectRoomTypesModal({ arrival: initialArrival, nights: initialN
       const matchesTerm = !term || type.code.toLowerCase().includes(term) || type.name.toLowerCase().includes(term);
       return matchesTab && matchesTerm;
     });
-  }, [search, tab, picks]);
+  }, [catalogTypes, search, tab, picks]);
 
   const unitRate = (type: RoomType, pick: RoomPick) =>
   rateMode === 'manual' ? Number(pick.manualRate) || 0 : rateFor(type.code, pick.rateCode);
@@ -89,7 +97,7 @@ export function SelectRoomTypesModal({ arrival: initialArrival, nights: initialN
   );
 
   const selection = Object.entries(picks).
-  map(([code, pick]) => ({ type: roomTypes.find((item) => item.code === code), pick })).
+  map(([code, pick]) => ({ type: catalogTypes.find((item) => item.code === code), pick })).
   filter((entry): entry is {type: RoomType;pick: RoomPick;} => Boolean(entry.type));
   const roomCount = selection.reduce((sum, { pick }) => sum + pick.qty, 0);
   const guestCount = selection.reduce((sum, { pick }) => sum + pick.qty * (pick.adults + pick.children), 0);

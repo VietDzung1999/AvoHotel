@@ -19,6 +19,7 @@ import { hasBooking, isBlocked, statusStyles, type MapRoom, type RoomMapStatus }
 
 import { ConfidentialBadge, ConfidentialIcon, ConfidentialSeal } from '../ConfidentialBadge';
 import { SpecialServiceIcon } from './SpecialServiceIcon';
+import { RoomCardMenu, type RoomMenuAction } from './RoomCardMenu';
 
 export { ConfidentialBadge, ConfidentialIcon };
 
@@ -96,6 +97,7 @@ type RoomMapTileProps = {
   room: MapRoom;
   selected: boolean;
   onSelect: (room: MapRoom) => void;
+  onMenuAction?: (action: RoomMenuAction, room: MapRoom) => void;
 };
 
 /**
@@ -103,10 +105,9 @@ type RoomMapTileProps = {
  * HK dot + room + room type code → status → guest (+ birthday) → stay dates.
  * Confidential rooms get a soft red wash, a corner seal and a masked guest name.
  */
-export function RoomMapTile({ room, selected, onSelect }: RoomMapTileProps) {
+export function RoomMapTile({ room, selected, onSelect, onMenuAction }: RoomMapTileProps) {
   const tone = statusStyles[room.status];
   const blocked = isBlocked(room);
-  const clickable = hasBooking(room);
 
   const body =
   <>
@@ -127,6 +128,7 @@ export function RoomMapTile({ room, selected, onSelect }: RoomMapTileProps) {
         
           {room.roomType.code}
         </span>
+        {onMenuAction && <RoomCardMenu room={room} onAction={onMenuAction} />}
       </span>
 
       {blocked ?
@@ -163,23 +165,26 @@ export function RoomMapTile({ room, selected, onSelect }: RoomMapTileProps) {
 
   return (
     <li title={`${room.number} · ${room.roomType.name} · ${room.status}${room.confidential ? ' · Confidential' : ''}`}>
-      {clickable ?
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         onClick={() => onSelect(room)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelect(room);
+          }
+        }}
         aria-pressed={selected}
-        aria-label={`Open booking detail for room ${room.number}`}
-        className={`${base} transition-colors ${
-        selected ?
-        'border-brand bg-white ring-2 ring-brand-200' :
-        `${frame} hover:border-brand-300 hover:bg-brand-50`}`
-        }>
-        
-          {body}
-        </button> :
-
-      <div className={`${base} border-slate-200 bg-white`}>{body}</div>
-      }
+        aria-label={`Open room ${room.number}`}
+        className={`${base} cursor-pointer transition-colors ${
+          selected
+            ? 'border-brand bg-white ring-2 ring-brand-200'
+            : `${frame} hover:border-brand-300 hover:bg-brand-50`
+        }`}
+      >
+        {body}
+      </div>
     </li>);
 
 }

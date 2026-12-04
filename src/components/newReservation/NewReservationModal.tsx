@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { ArrowLeftIcon, ZapIcon, EyeIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { StayCard } from './StayCard';
@@ -14,13 +14,20 @@ import { ReviewConfirmModal } from './ReviewConfirmModal';
 import { Switch } from './formPrimitives';
 import {
   hotelDate,
-  newFolioNumber,
   roomTypes,
-  initialBooker,
   initialPayment,
   initialStatistics,
   initialStayFlags
 } from '../../data/newReservation';
+import type { MapRoom } from '../../data/roomMap';
+import {
+  allocateNextFolio,
+  findRoomConflict,
+  getAvailableRoomTypes,
+  peekNextFolio,
+  type StoredBooking,
+  type StoredRoomState
+} from '../../services/roomMapStore';
 import type {
   BookerInfo,
   BookingRoom,
@@ -42,26 +49,91 @@ import {
   rateFor
 } from '../../utils/booking';
 
+export type CreatedBookingPayload = {
+  folio: string;
+  booker: BookerInfo;
+  rooms: BookingRoom[];
+  arrival: string;
+  departure: string;
+  nights: number;
+  flags: StayFlags;
+  grandTotal: number;
+};
+
+export type ReservationModalMode = 'create' | 'walkin' | 'edit' | 'copy';
+
 type NewReservationModalProps = {
   isOpen: boolean;
+  mode?: ReservationModalMode;
+  initialRoom?: { number: string; typeCode?: string } | null;
+  initialBooking?: StoredBooking | null;
+  roomsList?: MapRoom[];
   onClose: () => void;
-  onCreated?: () => void;
+  onCreated?: (booking: CreatedBookingPayload) => void;
+  onSaved?: (booking: StoredBooking, mode: ReservationModalMode) => void;
+};
+
+const emptyBooker: BookerInfo = {
+  name: '',
+  status: 'Definite',
+  phone: '',
+  email: '',
+  company: '',
+  address: '',
+  notes: ''
 };
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservationModalProps) {
+export function NewReservationModal({
+  isOpen,
+  mode = 'create',
+  initialRoom,
+  initialBooking,
+  roomsList = [],
+  onClose,
+  onCreated,
+  onSaved
+}: NewReservationModalProps) {
+  const isEdit = mode === 'edit' && Boolean(initialBooking);
+  const isCopy = mode === 'copy' && Boolean(initialBooking);
+  const isWalkIn = mode === 'walkin';
+
+  const [{ folio: displayFolio, confirmNo: displayConfirm }] = useState(() =>
+    isEdit && initialBooking
+      ? { folio: initialBooking.folio, confirmNo: initialBooking.confirmNo }
+      : peekNextFolio()
+  );
+
   // Stay
-  const [arrival, setArrival] = useState(hotelDate);
-  const [nights, setNights] = useState(1);
-  const [departure, setDeparture] = useState(() => addNights(hotelDate, 1));
-  const [flags, setFlags] = useState<StayFlags>(initialStayFlags);
+  const [arrival, setArrival] = useState(() =>
+    (isEdit || isCopy) && initialBooking ? initialBooking.arrival : hotelDate
+  );
+  const [nights, setNights] = useState(() =>
+    (isEdit || isCopy) && initialBooking ? initialBooking.nights : 1
+  );
+  const [departure, setDeparture] = useState(() =>
+    (isEdit || isCopy) && initialBooking
+      ? initialBooking.departure
+      : addNights(hotelDate, 1)
+  );
+  const [flags, setFlags] = useState<StayFlags>(() =>
+    (isEdit || isCopy) && initialBooking ? { ...initialBooking.flags } : { ...initialStayFlags }
+  );
 
   // Form sections
-  const [booker, setBooker] = useState<BookerInfo>(initialBooker);
-  const [payment, setPayment] = useState<PaymentSettings>(initialPayment);
-  const [statistics, setStatistics] = useState<StatisticsInfo>(initialStatistics);
-  const [services, setServices] = useState<BookingService[]>([]);
+  const [booker, setBooker] = useState<BookerInfo>(() =>
+    (isEdit || isCopy) && initialBooking ? { ...initialBooking.booker } : { ...emptyBooker }
+  );
+  const [payment, setPayment] = useState<PaymentSettings>(() =>
+    (isEdit || isCopy) && initialBooking ? { ...initialBooking.payment } : { ...initialPayment }
+  );
+  const [statistics, setStatistics] = useState<StatisticsInfo>(() =>
+    (isEdit || isCopy) && initialBooking ? { ...initialBooking.statistics } : { ...initialStatistics }
+  );
+  const [services, setServices] = useState<BookingService[]>(() =>
+    (isEdit || isCopy) && initialBooking ? initialBooking.services.map((s) => ({ ...s })) : []
+  );
   const [quickBook, setQuickBook] = useState(false);
   const [errors, setErrors] = useState<ReservationErrors>({});
 
@@ -72,23 +144,59 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
 
   // Rooms
   const [rooms, setRooms] = useState<BookingRoom[]>(() => {
-    const defaultType = roomTypes[0]; // DLXD Deluxe Double
+    if (isEdit && initialBooking) {
+      return initialBooking.rooms.map((r) => ({
+        ...r,
+        guests: r.guests.map((g) => ({ ...g }))
+      }));
+    }
+    if (isCopy && initialBooking) {
+      return initialBooking.rooms.map((r) => ({
+        ...r,
+        id: uid(),
+        roomNumber: '',
+        guests: r.guests.map((g) => ({ ...g, id: uid() }))
+      }));
+    }
+    if (!initialRoom) return [];
+    const matchedType =
+      roomTypes.find((t) => t.code === initialRoom.typeCode) ??
+      roomTypes.find((t) => t.roomNumbers.includes(initialRoom.number)) ??
+      roomTypes[0];
     return [
       {
         id: uid(),
-        typeCode: defaultType.code,
-        roomNumber: defaultType.roomNumbers[0] ?? '301',
+        typeCode: matchedType.code,
+        roomNumber: initialRoom.number,
         adults: 1,
         children: 0,
         rateCode: 'BAR',
         override: false,
-        rate: defaultType.rate,
-        guests: [
-          { id: uid(), type: 'adult', name: 'Nguyen Minh Anh' }
-        ]
+        rate: matchedType.rate,
+        guests: [{ id: uid(), type: 'adult', name: '' }]
       }
     ];
   });
+
+  const lockArrival = Boolean(
+    isEdit &&
+      initialBooking &&
+      Object.values(initialBooking.roomStates).some((st) => st === 'In House' || st === 'Due Out')
+  );
+
+  const excludeConfirm = isEdit ? initialBooking?.confirmNo : undefined;
+
+  const availableTypes = useMemo(() => {
+    if (roomsList.length === 0) return roomTypes;
+    return getAvailableRoomTypes(roomsList, arrival, departure, excludeConfirm);
+  }, [roomsList, arrival, departure, excludeConfirm]);
+
+  const unavailableNumbers = useMemo(() => {
+    if (roomsList.length === 0) return [];
+    return roomsList
+      .filter((r) => Boolean(findRoomConflict(roomsList, r.number, arrival, departure, excludeConfirm)))
+      .map((r) => r.number);
+  }, [roomsList, arrival, departure, excludeConfirm]);
 
   const totals = useMemo(
     () => computeTotals(rooms, services, arrival, nights, payment, flags),
@@ -122,9 +230,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
 
   const roomActions: RoomActions = {
     setRoomNumber: (roomId, roomNumber) => {
-      setRooms((prev) =>
-        prev.map((r) => (r.id === roomId ? { ...r, roomNumber } : r))
-      );
+      setRooms((prev) => prev.map((r) => (r.id === roomId ? { ...r, roomNumber } : r)));
     },
     setCount: (roomId, type, count) => {
       setRooms((prev) =>
@@ -167,9 +273,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
       );
     },
     setRate: (roomId, rate) => {
-      setRooms((prev) =>
-        prev.map((r) => (r.id === roomId ? { ...r, rate } : r))
-      );
+      setRooms((prev) => prev.map((r) => (r.id === roomId ? { ...r, rate } : r)));
     },
     renameGuest: (roomId, guestId, name) => {
       setRooms((prev) =>
@@ -204,13 +308,17 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
   };
 
   const handleAddDraftRooms = (drafts: RoomDraft[], newArrival: string, newNights: number) => {
-    if (newArrival !== arrival) handleArrivalChange(newArrival);
+    if (!lockArrival && newArrival !== arrival) handleArrivalChange(newArrival);
     if (newNights !== nights) handleNightsChange(newNights);
 
+    const usedNumbers = new Set(rooms.map((r) => r.roomNumber).filter(Boolean));
     const createdRooms: BookingRoom[] = drafts.map((draft) => {
-      const type = roomTypes.find((t) => t.code === draft.typeCode);
-      const usedNumbers = new Set(rooms.map((r) => r.roomNumber));
-      const availableRoomNo = type?.roomNumbers.find((no) => !usedNumbers.has(no)) ?? '';
+      const type = availableTypes.find((t) => t.code === draft.typeCode) ?? roomTypes.find((t) => t.code === draft.typeCode);
+      const availableRoomNo =
+        type?.roomNumbers.find(
+          (no) => !usedNumbers.has(no) && !unavailableNumbers.includes(no)
+        ) ?? '';
+      if (availableRoomNo) usedNumbers.add(availableRoomNo);
 
       return {
         id: uid(),
@@ -246,26 +354,121 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
     if (!payment.method) errs.paymentMethod = 'Payment method is required';
     if (!rooms.length) errs.rooms = 'At least one room is required';
     setErrors(errs);
-    return Object.keys(errs).length === 0;
+    if (Object.keys(errs).length > 0) return false;
+
+    if (roomsList.length > 0) {
+      for (const r of rooms) {
+        if (!r.roomNumber) continue;
+        const conflict = findRoomConflict(roomsList, r.roomNumber, arrival, departure, excludeConfirm);
+        if (conflict) {
+          toast.error(
+            `Room Change Blocked: Room ${conflict.number} is ${conflict.status}${
+              conflict.guest ? ` (${conflict.guest})` : ''
+            } for these dates.`
+          );
+          return false;
+        }
+      }
+    }
+
+    return true;
   };
 
   const handleOpenReview = () => {
     if (validate()) {
       setReviewOpen(true);
-    } else {
+    } else if (!rooms.length || !booker.name.trim() || !payment.method) {
       toast.error('Please fix the highlighted errors before review.');
     }
   };
 
   const handleConfirmReservation = async () => {
-    await new Promise((resolve) => setTimeout(resolve, 600));
-    toast.success(`Reservation #${newFolioNumber} created successfully!`);
+    await new Promise((resolve) => setTimeout(resolve, 350));
+
+    const { folio, confirmNo } =
+      isEdit && initialBooking
+        ? { folio: initialBooking.folio, confirmNo: initialBooking.confirmNo }
+        : allocateNextFolio();
+
+    const normalizedRooms = rooms.map((r) => {
+      const hasNamedGuest = r.guests.some((g) => g.name.trim());
+      if (hasNamedGuest || !booker.name.trim()) return r;
+      return {
+        ...r,
+        guests: r.guests.map((g, idx) => (idx === 0 ? { ...g, name: booker.name.trim() } : g))
+      };
+    });
+
+    const roomStates: Record<string, StoredRoomState> = {};
+    normalizedRooms.forEach((r) => {
+      if (isEdit && initialBooking?.roomStates[r.id]) {
+        roomStates[r.id] = initialBooking.roomStates[r.id];
+      } else if (isWalkIn && r.roomNumber) {
+        roomStates[r.id] = departure <= hotelDate ? 'Due Out' : 'In House';
+      } else {
+        roomStates[r.id] = 'Booked';
+      }
+    });
+
+    const stored: StoredBooking = {
+      folio,
+      confirmNo,
+      booker: {
+        ...booker,
+        company: booker.company.trim() || 'Individual'
+      },
+      arrival,
+      departure,
+      nights,
+      flags,
+      rooms: normalizedRooms,
+      services,
+      postedServices: isEdit && initialBooking ? initialBooking.postedServices : [],
+      payment,
+      statistics,
+      groupCode: normalizedRooms.length > 1 ? initialBooking?.groupCode ?? `GRP-${folio}` : undefined,
+      roomStates,
+      registrationCard: isEdit && initialBooking ? initialBooking.registrationCard : undefined,
+      guestProfiles: isEdit && initialBooking ? initialBooking.guestProfiles : undefined,
+      updatedAt: new Date().toISOString()
+    };
+
+    if (onSaved) {
+      onSaved(stored, mode);
+    } else if (onCreated) {
+      onCreated({
+        folio: stored.folio,
+        booker: stored.booker,
+        rooms: stored.rooms,
+        arrival: stored.arrival,
+        departure: stored.departure,
+        nights: stored.nights,
+        flags: stored.flags,
+        grandTotal: totals.grand
+      });
+    }
+
+    toast.success(
+      isEdit
+        ? `Reservation #${folio} updated!`
+        : isWalkIn
+        ? `Walk-In #${folio} checked in!`
+        : `Reservation #${folio} created successfully!`
+    );
+
     setReviewOpen(false);
     onClose();
-    if (onCreated) onCreated();
   };
 
   if (!isOpen) return null;
+
+  const headerTitle = isEdit
+    ? 'Edit Reservation'
+    : isCopy
+    ? 'Copy Reservation'
+    : isWalkIn
+    ? 'Walk-In Check-In'
+    : 'New Reservation';
 
   return (
     <>
@@ -280,7 +483,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
           aria-hidden="true"
         />
 
-        {/* Modal Container: expanded width (w-full lg:w-[72rem] xl:w-[80rem] max-w-[95vw]), 2-column layout matching design */}
+        {/* Modal Container: 2-column layout, only close button closes it */}
         <motion.div
           initial={{ x: '100%' }}
           animate={{ x: 0 }}
@@ -288,7 +491,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
           transition={{ type: 'spring', damping: 28, stiffness: 280 }}
           role="dialog"
           aria-modal="true"
-          aria-label="New Reservation"
+          aria-label={headerTitle}
           className="relative z-10 flex h-full w-full lg:w-[72rem] xl:w-[82rem] max-w-[96vw] flex-col bg-slate-100 shadow-2xl border-l border-slate-200 overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
@@ -306,11 +509,16 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
 
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-bold text-ink tracking-tight sm:text-lg">
-                  New Reservation
+                  {headerTitle}
                 </h1>
                 <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[11px] font-semibold text-ink-muted">
-                  Folio: {newFolioNumber}
+                  Folio: {displayFolio}
                 </span>
+                {isWalkIn && (
+                  <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 border border-teal-200">
+                    Auto Check-In
+                  </span>
+                )}
               </div>
             </div>
 
@@ -335,7 +543,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
             </div>
           </header>
 
-          {/* Form Content: 2-Column Split matching mockup */}
+          {/* Form Content: 2-Column Split */}
           <div className="scroll-thin flex-1 overflow-y-auto p-4 sm:p-5">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
               {/* LEFT COLUMN: Booker Information, Payment & Rate Settings, Statistics & Source */}
@@ -378,6 +586,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
                   nights={nights}
                   departure={departure}
                   flags={flags}
+                  lockArrival={lockArrival}
                   onArrival={handleArrivalChange}
                   onNights={handleNightsChange}
                   onDeparture={handleDepartureChange}
@@ -389,6 +598,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
                   nights={nights}
                   actions={roomActions}
                   error={errors.rooms}
+                  unavailableNumbers={unavailableNumbers}
                   onOpenPicker={() => setRoomPickerOpen(true)}
                   onAddAnother={() => setRoomPickerOpen(true)}
                 />
@@ -431,7 +641,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
                 className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-ink px-4 text-xs font-semibold text-white transition-colors hover:bg-ink/90 shadow-sm"
               >
                 <EyeIcon className="h-3.5 w-3.5" />
-                <span>Review & Confirm</span>
+                <span>{isWalkIn ? 'Review & Walk-In' : isEdit ? 'Review & Save' : 'Review & Confirm'}</span>
                 <kbd className="hidden sm:inline-flex items-center rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-mono text-slate-200">
                   Ctrl ↵
                 </kbd>
@@ -446,6 +656,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
         <SelectRoomTypesModal
           arrival={arrival}
           nights={nights}
+          availableTypes={availableTypes}
           onClose={() => setRoomPickerOpen(false)}
           onAdd={handleAddDraftRooms}
         />
@@ -466,7 +677,7 @@ export function NewReservationModal({ isOpen, onClose, onCreated }: NewReservati
 
       {reviewOpen && (
         <ReviewConfirmModal
-          folio={newFolioNumber}
+          folio={displayConfirm}
           booker={booker}
           payment={payment}
           arrival={arrival}
